@@ -79,10 +79,10 @@ class Quadros {
 
 /* 1. Palco: o vídeo real anda com a rolagem dentro do arco, em 4 capítulos */
 const palco = $(".palco");
-const TOTAL = 160, INICIO = 0.05, FIM = 0.96;
-const CORTES = [22, 84, 118];          // quadro em que começa cada capítulo (rastro de luz, anel, olhar)
-const CHAVES = [0, 60, 100, 150];      // se o filme ficar parado: um quadro por capítulo
-const qp = new Quadros($(".arco-tela"), `assets/frames/palco/${celular ? "cel" : "pc"}/f_{n}.webp?v=3`, TOTAL);
+const TOTAL = 134, INICIO = 0.05, FIM = 0.96;
+const CORTES = [26, 64, 96];          // quadro em que começa cada capítulo (rastro de luz, anel, olhar)
+const CHAVES = [0, 40, 76, 120];      // se o filme ficar parado: um quadro por capítulo
+const qp = new Quadros($(".arco-tela"), `assets/frames/palco/${celular ? "cel" : "pc"}/f_{n}.webp?v=4`, TOTAL);
 const gigas = $$(".giga-cap"), caps = $$(".cap"), trilho = $$(".trilho li");
 let cap = -1;
 const comecar = () => qp.baixar(filmeParado ? CHAVES : null);
@@ -140,7 +140,8 @@ fin.atualizar = () => {
   const r = fin.getBoundingClientRect();
   if (r.bottom < 0 || r.top > innerHeight) return;
   const p = limitar(-r.top / (r.height - innerHeight));
-  const esc = reduzido ? 1 : 0.64 + 0.36 * suave(limitar(p / 0.45));
+  const de = celular ? 0.82 : 0.64; // no celular o texto e os botões já estão no cartão: ele cresce menos, para os botões terem tamanho de toque
+  const esc = reduzido ? 1 : de + (1 - de) * suave(limitar(p / 0.45));
   const veu = reduzido ? 1 : limitar((p - 0.4) / 0.2);
   filme.style.setProperty("--esc", esc.toFixed(3));
   fin.style.setProperty("--veu", veu.toFixed(3)); // no .final: o filme e a palavra "Perto" usam
@@ -201,7 +202,7 @@ function desenharHarpa(t) {
     ctxH.strokeStyle = c.cor; ctxH.globalAlpha = 0.85 + Math.min(0.15, dec);
     ctxH.lineWidth = Math.max(1, (c.larg + dec * 0.1) * escala * 0.42);
     ctxH.stroke();
-    ctxH.globalAlpha = 1; ctxH.fillStyle = COR.outra; // disco de afinação no pescoço, onde a corda se prende
+    ctxH.globalAlpha = 1; ctxH.fillStyle = COR.outra; // disco do mecanismo dos pedais, no pescoço, onde a corda passa
     ctxH.beginPath(); ctxH.arc(c.x * escala, (c.y0 + 0.12) * escala, 0.13 * escala, 0, Math.PI * 2); ctxH.fill();
     if (focoTeclado && i === sel) { // corda escolhida pelo teclado
       ctxH.globalAlpha = 1; ctxH.lineWidth = 1.5 * dpr; ctxH.strokeStyle = COR.do;

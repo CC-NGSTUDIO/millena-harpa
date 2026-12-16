@@ -313,6 +313,45 @@ p { text-wrap: pretty; }
 .cookies-acoes { display: flex; gap: 10px; margin-top: 4px; }
 .cookies-acoes .btn { flex: 1; height: 50px; padding: 0 20px; }
 
+/* ── Páginas legais (privacidade e termos) e links legais ── */
+.cookies p a, .programa-lgpd a { color: inherit; text-underline-offset: 3px; }
+.programa-lgpd { margin-top: 4px; text-align: center; font-size: 13px; color: var(--texto-2); text-wrap: pretty; }
+.rodape-legal { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.rodape-legal a { display: inline-flex; align-items: center; min-height: 44px; }
+.pagina-legal { background: var(--marfim); }
+.legal-topo { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px var(--margem); background: var(--marfim); border-bottom: 1px solid var(--linha); }
+.legal-marca { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--texto); text-decoration: none; font: italic 400 1.35rem/1 var(--display); }
+.legal-voltar { height: 46px; padding: 0 22px; white-space: nowrap; }
+.legal { max-width: 72ch; margin: 0 auto; padding: clamp(40px, 7vw, 88px) var(--margem) 72px; }
+.legal .titulo { font-size: clamp(2.2rem, 6vw, 3.6rem); margin: 10px 0 22px; }
+.legal-data { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-2); }
+.legal-lead { font-size: 19px; color: var(--texto-2); text-wrap: pretty; }
+.legal h2 { scroll-margin-top: 96px; margin: 44px 0 12px; font: italic 400 clamp(1.5rem, 3.4vw, 1.9rem)/1.2 var(--display); text-wrap: balance; }
+.legal p, .legal li { color: var(--texto-2); text-wrap: pretty; }
+.legal p + p { margin-top: 12px; }
+.legal ul { display: grid; gap: 8px; padding-left: 1.2em; margin: 12px 0; }
+.legal a { color: var(--mogno); text-underline-offset: 3px; }
+.legal a[href^="mailto"], .legal a[href^="https://wa.me"] { white-space: nowrap; }
+.legal strong { color: var(--texto); }
+.legal-tabela { overflow-x: auto; margin: 16px 0; border-radius: 18px; border: 1px solid var(--linha-forte); }
+.legal table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px; }
+.legal th, .legal td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linha); color: var(--texto-2); }
+.legal th { color: var(--texto); background: var(--marfim-2); font-weight: 700; }
+.legal tr:last-child td { border-bottom: 0; }
+.legal-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 22px var(--margem) 30px; background: var(--renda); color: rgb(244 238 228 / .8); font-size: 14px; }
+.legal-rodape nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.legal-rodape a { display: inline-flex; align-items: center; min-height: 44px; color: var(--marfim); }
+@media (max-width: 560px) {
+  .legal-marca { font-size: 1.15rem; }
+  .legal-voltar { height: 44px; padding: 0 16px; font-size: 12px; }
+  .legal-tabela { overflow: visible; }
+  .legal table { min-width: 0; }
+  .legal thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .legal tr, .legal td { display: block; }
+  .legal td { border: 0; padding: 10px 16px; }
+  .legal td::before { content: attr(data-rotulo); display: block; margin-bottom: 2px; color: var(--texto); font-weight: 700; font-size: 13px; }
+}
+
 /* ── Celular ─────────────────────────────────────────────────────────── */
 @media (max-width: 1080px) {
   .barra-nav a { padding: 12px 10px; }
@@ -360,7 +399,8 @@ p { text-wrap: pretty; }
   /* celular: o filme em cima e o texto embaixo, no escuro, sem cobrir o rosto */
   .final-filme { width: 88vw; height: min(80svh, 640px); aspect-ratio: auto; background: var(--renda); }
   .final-poster, .final-tela { height: 62%; }
-  .final-filme::after { background: linear-gradient(to top, var(--renda) 38%, transparent 62%); }
+  .final-filme::after { background: linear-gradient(to top, var(--renda) 38%, transparent 62%); opacity: 1; }
+  .final-texto { opacity: 1; visibility: visible; transform: none; } /* no celular o texto já nasce no cartão: nada de bloco escuro vazio */
   .final-giga { top: 66px; transform: translateX(-50%); font-size: 30vw; opacity: calc(1 - var(--veu, 0)); } /* o filme cresce por cima: a palavra sai em vez de ficar cortada */
   .final-texto .titulo { font-size: clamp(1.4rem, 6.2vw, 1.9rem); }
   .final .acoes { margin-top: 18px; }
