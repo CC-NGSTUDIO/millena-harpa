@@ -82,7 +82,7 @@ const palco = $(".palco");
 const TOTAL = 160, INICIO = 0.05, FIM = 0.96;
 const CORTES = [22, 84, 118];          // quadro em que começa cada capítulo (rastro de luz, anel, olhar)
 const CHAVES = [0, 60, 100, 150];      // se o filme ficar parado: um quadro por capítulo
-const qp = new Quadros($(".arco-tela"), `assets/frames/palco/${celular ? "cel" : "pc"}/f_{n}.webp?v=2`, TOTAL);
+const qp = new Quadros($(".arco-tela"), `assets/frames/palco/${celular ? "cel" : "pc"}/f_{n}.webp?v=3`, TOTAL);
 const gigas = $$(".giga-cap"), caps = $$(".cap"), trilho = $$(".trilho li");
 let cap = -1;
 const comecar = () => qp.baixar(filmeParado ? CHAVES : null);
@@ -143,7 +143,7 @@ fin.atualizar = () => {
   const esc = reduzido ? 1 : 0.64 + 0.36 * suave(limitar(p / 0.45));
   const veu = reduzido ? 1 : limitar((p - 0.4) / 0.2);
   filme.style.setProperty("--esc", esc.toFixed(3));
-  filme.style.setProperty("--veu", veu.toFixed(3));
+  fin.style.setProperty("--veu", veu.toFixed(3)); // no .final: o filme e a palavra "Perto" usam
   filme.style.setProperty("--vis", veu > 0.02 ? "visible" : "hidden");
   const f = filmeParado ? 60 : Math.round(limitar(p / 0.92) * (TOTAL_F - 1));
   fin.classList.toggle("passou", qf.desenhar(f));
@@ -165,7 +165,7 @@ addEventListener("scroll", agendar, { passive: true });
 addEventListener("resize", agendar);
 rolar();
 
-/* 4. Harpa tocável: 22 cordas (Dó 3 a Dó 6), som de corda dedilhada gerado no navegador (Karplus-Strong) */
+/* 4. Harpa tocável: 22 cordas (Dó 2 a Dó 5 na nomenclatura brasileira, em que o Dó central é o Dó 3), com som de harpa gravada */
 const harpa = $(".harpa"), telaH = $(".harpa-cordas"), ctxH = telaH.getContext("2d");
 const btnSom = $(".btn-som"), notaGiga = $(".nota-giga"), aviso = $("#nota-tocada");
 const NOMES = ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"], GRAUS = [0, 2, 4, 5, 7, 9, 11], N = 22;
@@ -176,9 +176,9 @@ const curva = Array.from({ length: 121 }, (_, k) => pescoco.getPointAtLength((co
 const topoY = (x) => { for (let k = 1; k < curva.length; k++) if (curva[k].x >= x) { const a = curva[k - 1], b = curva[k]; return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x || 1); } return curva[curva.length - 1].y; };
 const baseY = (x) => 3.6 + ((22.6 - x) * 23.4) / 14.4;
 const cordas = Array.from({ length: N }, (_, i) => {
-  const grau = i % 7, oitava = Math.floor(i / 7), x = 9 + (i * (21.3 - 9)) / (N - 1), midi = 48 + oitava * 12 + GRAUS[grau];
-  return { x, y0: topoY(x) + 0.45, y1: baseY(x) - 0.35, nome: NOMES[grau], cheio: `${NOMES[grau]} ${3 + oitava}`,
-    cor: grau === 0 ? COR.do : grau === 3 ? COR.fa : COR.outra, larg: 0.3 - i * 0.0085, f: 440 * 2 ** ((midi - 69) / 12), amp: 0, t0: 0 };
+  const grau = i % 7, oitava = Math.floor(i / 7), x = 9 + (i * (21.3 - 9)) / (N - 1);
+  return { x, y0: topoY(x) + 0.45, y1: baseY(x) - 0.35, nome: NOMES[grau], cheio: `${NOMES[grau]} ${2 + oitava}`,
+    cor: grau === 0 ? COR.do : grau === 3 ? COR.fa : COR.outra, larg: 0.3 - i * 0.0085, amp: 0, t0: 0 };
 });
 let escala = 1, dpr = 1, sel = 0, focoTeclado = false, animH = 0;
 function medirHarpa() {
@@ -201,6 +201,8 @@ function desenharHarpa(t) {
     ctxH.strokeStyle = c.cor; ctxH.globalAlpha = 0.85 + Math.min(0.15, dec);
     ctxH.lineWidth = Math.max(1, (c.larg + dec * 0.1) * escala * 0.42);
     ctxH.stroke();
+    ctxH.globalAlpha = 1; ctxH.fillStyle = COR.outra; // disco de afinação no pescoço, onde a corda se prende
+    ctxH.beginPath(); ctxH.arc(c.x * escala, (c.y0 + 0.12) * escala, 0.13 * escala, 0, Math.PI * 2); ctxH.fill();
     if (focoTeclado && i === sel) { // corda escolhida pelo teclado
       ctxH.globalAlpha = 1; ctxH.lineWidth = 1.5 * dpr; ctxH.strokeStyle = COR.do;
       ctxH.beginPath(); ctxH.arc(c.x * escala, (c.y1 + 0.9) * escala, 0.32 * escala, 0, Math.PI * 2); ctxH.stroke();
@@ -212,48 +214,43 @@ function desenharHarpa(t) {
 const pedirHarpa = () => { if (!animH) animH = requestAnimationFrame(desenharHarpa); };
 new ResizeObserver(medirHarpa).observe(telaH);
 
-let ac = null, mestre = null, somLigado = false;
-const buffers = [], vozes = [];
+let ac = null, mestre = null, somLigado = false, carregado = null;
+const vozes = [];
+// Som de harpa de concerto GRAVADO (VSCO-2 Community Edition, CC0), uma amostra a cada terça; as notas do meio
+// saem da amostra mais próxima com no máximo 2 semitons de ajuste. Os arquivos só baixam perto da seção.
+const AMOSTRAS = [["C3", 48], ["E3", 52], ["G3", 55], ["B3", 59], ["D4", 62], ["F4", 65], ["A4", 69], ["C5", 72], ["E5", 76], ["G5", 79], ["B5", 83], ["D6", 86]];
+let arquivos = null;
+const baixarAmostras = () => (arquivos ??= Promise.all(AMOSTRAS.map(([n]) => fetch(`assets/som/${n}.mp3?v=1`).then((r) => r.arrayBuffer()))));
+new IntersectionObserver((es, ob) => { if (es.some((e) => e.isIntersecting)) { baixarAmostras(); ob.disconnect(); } }, { rootMargin: "600px" }).observe(harpa);
 function ligarSom(on) {
   if (on && !ac) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ac = new AC(); mestre = ac.createGain(); mestre.gain.value = 0.55;
-    const filtro = ac.createBiquadFilter(); filtro.type = "lowpass"; filtro.frequency.value = 5200;
-    mestre.connect(filtro).connect(ac.destination);
+    ac = new AC(); mestre = ac.createGain(); mestre.gain.value = 0.8; mestre.connect(ac.destination);
+    carregado = baixarAmostras().then((bs) => Promise.all(bs.map((b) => new Promise((ok, falha) => ac.decodeAudioData(b.slice(0), ok, falha)))));
   }
   somLigado = on; if (on) ac.resume();
   btnSom.setAttribute("aria-pressed", on); $("span", btnSom).textContent = on ? "Som ligado" : "Ligar o som";
   harpa.classList.toggle("com-som", on);
 }
-function som(i) { // corda dedilhada: ruído suavizado (dedo, não palheta) circulando num atraso com perda
-  if (buffers[i]) return buffers[i];
-  const sr = ac.sampleRate, n = Math.floor(sr * 3), P = Math.max(2, Math.round(sr / cordas[i].f));
-  const b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), r = new Float32Array(P);
-  for (let k = 0; k < P; k++) r[k] = Math.random() * 2 - 1;
-  for (let v = 0; v < 2; v++) for (let k = 1; k < P; k++) r[k] = (r[k] + r[k - 1]) / 2;
-  const media = r.reduce((a, x) => a + x, 0) / P; for (let k = 0; k < P; k++) r[k] -= media;
-  // sustentação de harpa: ~9 s no grave, ~2,5 s no agudo (T60 do som fundamental); desconta a perda que a média já causa
-  const t60 = 9 - (6.5 * i) / (N - 1), f = cordas[i].f;
-  const perda = Math.min(0.99995, Math.pow(0.001, 1 / (f * t60)) / Math.cos((Math.PI * f) / sr));
-  let p = 0, pico = 0;
-  for (let k = 0; k < n; k++) { const a = r[p]; d[k] = a; r[p] = (perda * (a + r[(p + 1) % P])) / 2; p = (p + 1) % P; pico = Math.max(pico, Math.abs(a)); }
-  const ataque = Math.floor(sr * 0.003), saida = Math.floor(sr * 0.25);
-  for (let k = 0; k < n; k++) d[k] *= (0.8 / (pico || 1)) * Math.min(1, k / ataque) * Math.min(1, (n - k) / saida);
-  return (buffers[i] = b);
-}
+const midi = (i) => 48 + Math.floor(i / 7) * 12 + GRAUS[i % 7];
 function tocar(i, forca = 0.7, falar = false) {
   const c = cordas[i]; c.amp = Math.max(c.amp * Math.exp(-((performance.now() - c.t0) / 1000) * 3.2), 0.4 + forca * 0.6); c.t0 = performance.now();
   pedirHarpa();
   notaGiga.textContent = c.nome; notaGiga.classList.remove("soou"); void notaGiga.offsetWidth; notaGiga.classList.add("soou");
   if (falar) aviso.textContent = c.cheio;
   if (!somLigado || !ac) return;
-  const src = ac.createBufferSource(), g = ac.createGain();
-  src.buffer = som(i); g.gain.value = 0.22 + forca * 0.4;
-  let saida = g;
-  if (ac.createStereoPanner) { const pan = ac.createStereoPanner(); pan.pan.value = (i / (N - 1)) * 1.2 - 0.6; g.connect(pan); saida = pan; }
-  src.connect(g); saida.connect(mestre); src.start();
-  vozes.push(src); src.onended = () => vozes.splice(vozes.indexOf(src), 1);
-  if (vozes.length > 18) vozes.shift().stop();
+  carregado.then((bufs) => {
+    const m = midi(i); let k = 0;
+    AMOSTRAS.forEach(([, am], j) => { if (Math.abs(am - m) < Math.abs(AMOSTRAS[k][1] - m)) k = j; });
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = bufs[k]; src.playbackRate.value = 2 ** ((m - AMOSTRAS[k][1]) / 12);
+    g.gain.value = 0.35 + forca * 0.55;
+    let saida = g;
+    if (ac.createStereoPanner) { const pan = ac.createStereoPanner(); pan.pan.value = (i / (N - 1)) * 1.2 - 0.6; g.connect(pan); saida = pan; }
+    src.connect(g); saida.connect(mestre); src.start();
+    vozes.push(src); src.onended = () => vozes.splice(vozes.indexOf(src), 1);
+    if (vozes.length > 18) vozes.shift().stop();
+  }).catch(() => {});
 }
 const coord = (e) => { const r = telaH.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 26, y: ((e.clientY - r.top) / r.height) * 30 }; };
 let ultimo = null;

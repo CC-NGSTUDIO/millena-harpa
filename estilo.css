@@ -26,7 +26,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scrollbar-color: var(--ouro) var(--marfim); -webkit-text-size-adjust: 100%; }
+html { overflow-x: clip; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; scrollbar-color: var(--ouro) var(--marfim); -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--marfim); color: var(--texto); font: 400 17px/1.6 var(--corpo); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 ::selection { background: var(--abeto); color: var(--renda); }
 input, textarea { caret-color: var(--do); }
@@ -147,19 +147,22 @@ p { text-wrap: pretty; }
 .btn-som[aria-pressed="true"] .mudo { display: none; }
 .btn-som[aria-pressed="true"] .onda { display: inline; }
 .tocar-ajuda { font-size: 14px; color: var(--texto-2); }
-.instrumento { position: relative; display: grid; place-items: center; }
+.instrumento { position: relative; display: grid; place-items: center; padding-bottom: 44px; }
 .nota-giga { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font: italic 400 clamp(7rem, 19vw, 17rem)/1 var(--display); color: var(--abeto); white-space: nowrap; pointer-events: none; opacity: 0; }
 .nota-giga.soou { animation: nota 1.4s var(--ease) both; }
 @keyframes nota { 0% { opacity: 0; transform: translate(-50%, -42%); } 12% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; transform: translate(-50%, -54%); } }
-.harpa { position: relative; width: min(100%, 540px); aspect-ratio: 26 / 30; border-radius: var(--raio); touch-action: pan-y; cursor: pointer; }
+.harpa { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; position: relative; width: min(100%, 540px); aspect-ratio: 26 / 30; border-radius: var(--raio); touch-action: pan-y; cursor: pointer; }
+.harpa:focus:not(:focus-visible) { outline: none; }
 .harpa:focus-visible { outline-offset: 10px; border-radius: var(--raio); }
 .harpa-corpo, .harpa-cordas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .harpa-corpo { fill: none; stroke: var(--mogno); stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-.harpa-pescoco { stroke-width: .62; }
-.harpa-coluna { stroke-width: .8; }
-.harpa-tampo { stroke-width: 1.05; stroke: #8A4A2E; }
-.harpa-base { stroke-width: .6; }
-.harpa-dica { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); padding: 10px 16px; border-radius: 999px; background: var(--renda); color: var(--marfim); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; pointer-events: none; transition: opacity .4s; }
+.harpa-pescoco { stroke-width: .9; }
+.harpa-coluna { stroke-width: 1; }
+.harpa-capitel, .harpa-base { fill: var(--mogno); stroke: none; }
+.harpa-caixa { fill: #8A4A2E; stroke: none; }
+.harpa-tampo { stroke-width: .34; stroke: var(--abeto); }
+.harpa-pedais { stroke: var(--ouro); stroke-width: .5; }
+.harpa-dica { position: absolute; left: 50%; bottom: -40px; transform: translateX(-50%); padding: 10px 16px; border-radius: 999px; background: var(--renda); color: var(--marfim); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; pointer-events: none; transition: opacity .4s; }
 .harpa.com-som .harpa-dica { opacity: 0; }
 
 /* ── Aulas ───────────────────────────────────────────────────────────── */
@@ -182,7 +185,9 @@ p { text-wrap: pretty; }
 .ficha-desenho { width: 120px; height: 150px; fill: none; stroke: var(--mogno); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ficha-cordas path { stroke: var(--ouro); stroke-width: .8; }
 .ficha-cordas path.do { stroke: var(--do); } .ficha-cordas path.fa { stroke: var(--renda); }
-.ficha-pedais path { stroke: var(--renda); stroke-width: 3; }
+.ficha-pedais path { stroke: var(--ouro); stroke-width: 3; }
+.ficha-caixa, .ficha-capitel, .ficha-base { stroke: none; } .ficha-caixa { fill: #8A4A2E; } .ficha-capitel, .ficha-base { fill: var(--mogno); }
+.ficha-tampo { stroke: var(--abeto); stroke-width: 1.4; }
 .ficha-alavancas circle { fill: var(--renda); stroke: none; }
 .harpa-ficha figcaption { color: var(--texto-2); font-size: 15px; }
 .harpa-ficha b { display: block; margin-bottom: 4px; color: var(--texto); font: italic 500 1.35rem/1.2 var(--display); }
@@ -203,7 +208,7 @@ p { text-wrap: pretty; }
 /* ── Sobre ───────────────────────────────────────────────────────────── */
 .sobre { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 7vw, 120px); align-items: center; padding: var(--secao) var(--margem); max-width: 1320px; margin: 0 auto; }
 .sobre-foto { position: relative; justify-self: center; width: min(100%, 460px); }
-.sobre-foto img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 999px 999px var(--raio) var(--raio); }
+.sobre-foto img { width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 999px 999px var(--raio) var(--raio); }
 .sobre-foto::after { content: ""; position: absolute; inset: -12px; border-radius: 999px 999px calc(var(--raio) + 12px) calc(var(--raio) + 12px); box-shadow: inset 0 0 0 1px var(--ouro); pointer-events: none; }
 .sobre-texto { display: grid; gap: 22px; }
 .sobre-texto > p { color: var(--texto-2); font-size: 18px; max-width: 58ch; }
@@ -323,10 +328,13 @@ p { text-wrap: pretty; }
   .barra-nav { display: none; }
   .barra-nome { font-size: 19px; }
   .palco { height: 480vh; }
-  .giga-cap { left: 50%; top: 8svh; transform: translate(-50%, 6%); font-size: 29vw; }
+  /* celular: palavra gigante inteira entre a barra e o arco; o texto vem logo abaixo do arco */
+  .palco-fixo { --arco-topo: calc(68px + 22vw); --arco-h: clamp(210px, calc(100svh - 68px - 22vw - 300px), 46svh); }
+  .giga-cap { left: 50%; top: 66px; transform: translate(-50%, 6%); font-size: 26vw; }
   .giga-cap.ativa { transform: translate(-50%, 0); }
-  .arco { left: 50%; right: auto; top: calc(78px + 4svh); transform: translateX(-50%); width: auto; height: 46svh; aspect-ratio: .72; }
-  .caps { left: var(--margem); right: var(--margem); bottom: 3.5svh; width: auto; }
+  .arco { left: 50%; right: auto; top: var(--arco-topo); transform: translateX(-50%); width: auto; height: var(--arco-h); aspect-ratio: .72; }
+  .caps { left: var(--margem); right: var(--margem); top: calc(var(--arco-topo) + var(--arco-h) + 24px); bottom: auto; width: auto; }
+  .cap { top: 0; bottom: auto; }
   .cap-titulo { font-size: clamp(1.75rem, 7.6vw, 2.3rem); }
   .cap-texto { margin-top: 10px; font-size: 15.5px; }
   .cap .acoes { margin-top: 16px; gap: 8px; }
@@ -349,8 +357,11 @@ p { text-wrap: pretty; }
   .programa { position: static; }
   .campos { grid-template-columns: 1fr; }
   .final { height: 200vh; }
-  .final-filme { width: 88vw; aspect-ratio: 3 / 4; }
-  .final-giga { top: 14svh; transform: translateX(-50%); font-size: 36vw; }
+  /* celular: o filme em cima e o texto embaixo, no escuro, sem cobrir o rosto */
+  .final-filme { width: 88vw; height: min(80svh, 640px); aspect-ratio: auto; background: var(--renda); }
+  .final-poster, .final-tela { height: 62%; }
+  .final-filme::after { background: linear-gradient(to top, var(--renda) 38%, transparent 62%); }
+  .final-giga { top: 66px; transform: translateX(-50%); font-size: 30vw; opacity: calc(1 - var(--veu, 0)); } /* o filme cresce por cima: a palavra sai em vez de ficar cortada */
   .final-texto .titulo { font-size: clamp(1.4rem, 6.2vw, 1.9rem); }
   .final .acoes { margin-top: 18px; }
   .rodape-grade { grid-template-columns: 1fr; gap: 28px; }
