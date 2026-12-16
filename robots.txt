@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://millenaharpa.com.br/sitemap.xml
