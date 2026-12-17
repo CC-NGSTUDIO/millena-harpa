@@ -375,17 +375,3 @@ $$("[data-ir]").forEach((a) => a.addEventListener("click", () => {
 }));
 desenharPrograma();
 
-/* 7. Aviso de cookies: aparece depois da abertura e some de vez com a resposta (só a escolha fica guardada) */
-const avisoCookies = $(".cookies");
-let escolhaCookies = null;
-try { escolhaCookies = localStorage.getItem("millena-cookies"); } catch {}
-if (!escolhaCookies) {
-  const mostrar = () => { avisoCookies.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => avisoCookies.classList.add("mostra"))); };
-  const esperar = () => (document.getElementById("carregando") ? setTimeout(esperar, 300) : setTimeout(mostrar, 700));
-  esperar();
-}
-$$("[data-cookies]").forEach((b) => b.addEventListener("click", () => {
-  try { localStorage.setItem("millena-cookies", b.dataset.cookies); } catch {}
-  avisoCookies.classList.remove("mostra");
-  setTimeout(() => (avisoCookies.hidden = true), reduzido ? 0 : 600);
-}));
